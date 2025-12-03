@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Up – Netflix Clone</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
+  <link rel="icon" href="data:," />
+</head>
+
+<body>
+  <!-- Background -->
+  <div class="auth-bg"></div>
+
+  <!-- Logo -->
+  <nav class="auth-nav">
+    <a href="{{ url_for('login') }}">
+      <img class="logo" src="{{ url_for('static', filename='netflix-logo.png') }}" alt="Netflix Logo">
+    </a>
+  </nav>
+
+  <!-- Form Container -->
+  <main class="form-wrapper" aria-labelledby="signup-heading">
+    <h2 id="signup-heading">Create an account</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages" aria-live="polite" role="alert">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Register Form -->
+    <form action="{{ url_for('register') }}" method="POST" novalidate>
+
+      <!-- Email -->
+      <div class="form-control">
+        <input type="email"
+               id="email"
+               name="email"
+               required
+               autocomplete="username"
+               placeholder=" "
+               value="{{ request.form.get('email', '') }}"
+               aria-describedby="email-help">
+        <label for="email">Email or phone number</label>
+        <small id="email-help" class="visually-hidden">Enter a valid email or mobile number</small>
+      </div>
+
+      <!-- Password -->
+      <div class="form-control">
+        <input type="password"
+               id="password"
+               name="password"
+               required
+               autocomplete="new-password"
+               placeholder=" ">
+        <label for="password">Password</label>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="auth-btn">Sign Up</button>
+
+      <div class="form-help">
+        <p>Already a member?
+          <a href="{{ url_for('login') }}">Sign In</a>
+        </p>
+      </div>
+    </form>
+
+    <!-- Recaptcha Info -->
+    <small class="recaptcha-note">
+      This page is protected by Google reCAPTCHA to ensure you're not a bot.
+      <a href="#">Learn more</a>.
+    </small>
+  </main>
+
+</body>
+</html>

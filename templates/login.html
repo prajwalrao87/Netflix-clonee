@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign In - Netflix Clone</title>
+
+  <!-- Auth CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
+</head>
+
+<body>
+  <!-- Background -->
+  <div class="auth-bg" aria-hidden="true"></div>
+
+  <!-- Top Logo -->
+  <nav role="navigation" aria-label="Primary navigation">
+    <a href="{{ url_for('login') }}">
+      <img src="{{ url_for('static', filename='netflix-logo.png') }}"
+           alt="Netflix Logo"
+           class="logo" />
+    </a>
+  </nav>
+
+  <!-- Login Box -->
+  <main class="form-wrapper" role="main" aria-labelledby="signin-heading">
+    <h2 id="signin-heading">Sign In</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <ul class="flash-messages" role="alert" aria-live="polite">
+        {% for category, message in messages %}
+          <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Login Form -->
+    <form method="post" action="{{ url_for('login') }}" novalidate>
+
+      <!-- Email -->
+      <div class="form-control">
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          placeholder=" "
+          autofocus
+          autocomplete="username"
+          value="{{ request.form.get('email', '') }}"
+          aria-describedby="email-help"
+        />
+        <label for="email">Email or phone number</label>
+        <small id="email-help" class="visually-hidden">
+          Enter your email address or phone number.
+        </small>
+      </div>
+
+      <!-- Password -->
+      <div class="form-control">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          placeholder=" "
+          autocomplete="current-password"
+        />
+        <label for="password">Password</label>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" aria-label="Sign in to your account">Sign In</button>
+
+      <!-- Help Row -->
+      <div class="form-help">
+        <div class="remember-me">
+          <input type="checkbox" id="remember" name="remember" />
+          <label for="remember">Remember me</label>
+        </div>
+        <a href="#" tabindex="0">Need help?</a>
+      </div>
+    </form>
+
+    <!-- Register Link -->
+    <p>
+      New to Netflix?
+      <a href="{{ url_for('register') }}">Sign up now</a>
+    </p>
+
+    <!-- Footer Note -->
+    <small>
+      This page is protected by Google reCAPTCHA to ensure you're not a bot.
+      <a href="#" tabindex="0">Learn more.</a>
+    </small>
+  </main>
+</body>
+</html>

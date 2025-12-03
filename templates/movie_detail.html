@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ movie.title }} – Netflix Clone</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="icon" href="data:," />
+
+  <style>
+    .detail-page-wrap {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1.5rem 2rem 3rem;
+      background: #000;
+      border-radius: 18px;
+      box-shadow:
+        0 40px 80px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .detail-top {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 2rem;
+    }
+
+    .poster img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 18px rgba(229,9,20,0.4);
+    }
+
+    .info h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      margin-bottom: .6rem;
+    }
+
+    .meta-line {
+      color: #bbb;
+      display: flex;
+      gap: .6rem;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .info-desc {
+      color: #e5e5e5;
+      line-height: 1.6;
+      margin-bottom: 1.4rem;
+      font-size: 1.05rem;
+      max-width: 700px;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: .8rem;
+    }
+
+    .detail-btn {
+      background: #e50914;
+      color: #fff;
+      border: none;
+      padding: .6rem 1.2rem;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .detail-btn.secondary {
+      background: #333;
+      border: 1px solid #444;
+    }
+
+    /* More Like This Row */
+    .more-like {
+      margin-top: 3rem;
+    }
+
+    .more-like h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .more-row {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+      scrollbar-width: none;
+    }
+
+    .more-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .more-card {
+      flex: 0 0 auto;
+      width: 150px;
+      height: 230px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #181818;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .more-card:hover {
+      transform: scale(1.08);
+    }
+
+    .more-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Back link */
+    .back-link {
+      color: #e50914;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 1rem;
+      display: inline-block;
+      margin-bottom: 1rem;
+      transition: .3s ease;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Mobile */
+    @media (max-width: 800px) {
+      .detail-top {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER (same as index) -->
+  <header class="header">
+    <div class="logo"><a href="{{ url_for('index') }}">Netflix</a></div>
+
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="#tv" class="nav-link">TV Shows</a>
+      <a href="#movie" class="nav-link">Movies</a>
+      <a href="{{ url_for('plans') }}" class="nav-link">Plans</a>
+
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search" />
+      </div>
+
+      {% if user %}
+        <span class="nav-user">Hi, {{ user }}</span>
+        <a href="{{ url_for('logout') }}" class="nav-link nav-link-small">Sign Out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nav-link nav-link-small">Sign In</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <!-- MAIN BLACK CONTENT FRAME -->
+  <div class="detail-page-wrap">
+
+    <a href="{{ url_for('index') }}" class="back-link">&larr; Back to Home</a>
+
+    <div class="detail-top">
+      
+      <!-- Poster -->
+      <div class="poster">
+        <img src="{{ url_for('static', filename=movie.image) }}"
+             alt="{{ movie.title }} poster">
+      </div>
+
+      <!-- Info -->
+      <div class="info">
+        <h1>{{ movie.title }}</h1>
+
+        <div class="meta-line">
+          {% if movie.year %}<span>{{ movie.year }}</span>{% endif %}
+          {% if movie.duration %}<span>• {{ movie.duration }}</span>{% endif %}
+          {% if movie.lang %}<span>• {{ movie.lang }}</span>{% endif %}
+        </div>
+
+        <p class="info-desc">{{ movie.description }}</p>
+
+        <div class="detail-actions">
+          <a href="{{ url_for('watch', slug=movie.slug) }}" class="detail-btn">▶ Play</a>
+          <button class="detail-btn secondary btn add" data-slug="{{ movie.slug }}">
+            + My List
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MORE LIKE THIS -->
+    <section class="more-like">
+      <h3>More Like This</h3>
+      <div class="more-row">
+        {% for m in movies_data.values() %}
+          {% if m.slug != movie.slug and m.lang == movie.lang %}
+            <a href="{{ url_for('movie_detail', slug=m.slug) }}" class="more-card">
+              <img src="{{ url_for('static', filename=m.image) }}" alt="{{ m.title }}">
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

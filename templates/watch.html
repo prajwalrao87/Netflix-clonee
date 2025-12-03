@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Watch {{ movie.title }} - Netflix Clone</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="icon" href="data:," />
+
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    .app-frame {
+      max-width: 1200px;
+      margin: 1.6rem auto;
+      background: #000;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow:
+        0 40px 80px rgba(0,0,0,0.75),
+        0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .watch-container {
+      padding: 1.5rem;
+    }
+
+    .watch-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .watch-title {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .back-link {
+      color: #e50914;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Video player */
+    .player {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 32px rgba(0,0,0,0.6);
+    }
+
+    .player iframe,
+    .player video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+    }
+
+    @media (max-width: 600px) {
+      .watch-title {
+        font-size: 1.3rem;
+      }
+      .app-frame {
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- APP FRAME WRAPPER -->
+  <div class="app-frame">
+
+    <!-- Shared header -->
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('index') }}">Netflix</a>
+      </div>
+
+      <nav class="nav">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="#" class="nav-link">TV Shows</a>
+        <a href="#" class="nav-link">Movies</a>
+        <a href="{{ url_for('plans') }}" class="nav-link">Plans</a>
+
+        <div class="search-wrap">
+          <input type="search" id="search" placeholder="Search" />
+        </div>
+
+        <div class="nav-right">
+          <button class="nav-icon-btn">🔔</button>
+
+          <button class="nav-profile-btn" id="nav-profile-btn">
+            <span id="nav-profile-initial" class="nav-profile-initial">N</span>
+            <span id="nav-profile-name" class="nav-profile-name">Profile</span>
+          </button>
+
+          {% if user %}
+            <a href="{{ url_for('logout') }}" class="nav-link nav-link-small">Sign Out</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="nav-link nav-link-small">Sign In</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <!-- WATCH PAGE CONTENT -->
+    <div class="watch-container">
+
+      <div class="watch-header-row">
+        <h1 class="watch-title">{{ movie.title }}</h1>
+
+        <a class="back-link"
+           href="{{ url_for('movie_detail', slug=movie.slug) }}">
+           ← Back
+        </a>
+      </div>
+
+      {% set v = movie.trailer_mp4 or '' %}
+      {% set is_http = v.startswith('http') %}
+      {% set is_youtube = 'youtube.com' in v or 'youtu.be' in v or (not is_http and v|length in [11,12,13]) %}
+
+      {% if is_youtube %}
+        {% if 'watch?v=' in v %}
+          {% set yt_id = v.split('v=')[1].split('&')[0] %}
+        {% elif 'youtu.be/' in v %}
+          {% set yt_id = v.rsplit('/', 1)[-1].split('?')[0] %}
+        {% elif 'embed/' in v %}
+          {% set yt_id = v.rsplit('embed/', 1)[-1].split('?')[0] %}
+        {% else %}
+          {% set yt_id = v %}
+        {% endif %}
+
+        <!-- YouTube player -->
+        <div class="player">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/{{ yt_id }}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+      {% elif is_http %}
+        <!-- Remote MP4 -->
+        <div class="player">
+          <video controls autoplay playsinline>
+            <source src="{{ v }}" type="video/mp4" />
+          </video>
+        </div>
+
+      {% else %}
+        <!-- Local MP4 streamed from /stream/<slug> -->
+        <div class="player">
+          <video controls autoplay playsinline>
+            <source src="{{ url_for('stream', slug=movie.slug) }}" type="video/mp4" />
+          </video>
+        </div>
+      {% endif %}
+    </div>
+
+  </div> <!-- END app-frame -->
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

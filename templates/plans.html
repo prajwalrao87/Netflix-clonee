@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plans – Netflix Clone</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="icon" href="data:," />
+
+  <style>
+    /* ============= PAGE WRAPPER (like a card) ============= */
+    body {
+      background: #000; /* solid dark for this page */
+    }
+
+    .plans-page-wrap {
+      max-width: 1100px;
+      margin: 2.5rem auto 4rem;
+      padding: 2.4rem 2.6rem 3rem;
+      background: radial-gradient(circle at top, #181818 0, #050505 55%, #000 100%);
+      border-radius: 24px;
+      box-shadow:
+        0 40px 80px rgba(0,0,0,0.85),
+        0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .plans-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .plans-header h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: .4rem;
+    }
+
+    .plans-header p {
+      color: #b3b3b3;
+      font-size: 1.05rem;
+    }
+
+    .plans-perks {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.9rem 1.6rem;
+      font-size: 0.95rem;
+      color: #d5d5d5;
+    }
+
+    .plans-perks span::before {
+      content: "✔";
+      color: #e50914;
+      margin-right: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    /* ============= BILLING TOGGLE (visual only) ============= */
+    .plan-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem;
+      border-radius: 999px;
+      background: #141414;
+      border: 1px solid #333;
+      margin: 2rem auto 1.8rem;
+    }
+
+    .plan-toggle button {
+      border: none;
+      background: transparent;
+      color: #b3b3b3;
+      font-size: 0.9rem;
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .plan-toggle button.active {
+      background: #e50914;
+      color: #fff;
+    }
+
+    /* ============= PLANS GRID (reusing your .plans-* base) ============= */
+    .plans-section {
+      margin-top: 0;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 1.6rem;
+    }
+
+    @media (max-width: 900px) {
+      .plans-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .plans-page-wrap {
+        margin: 1.5rem 1rem 3rem;
+        padding: 1.9rem 1.3rem 2.2rem;
+      }
+      .plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plan-card {
+      position: relative;
+      background: linear-gradient(145deg, #111, #050505);
+      border-radius: 14px;
+      padding: 1.6rem 1.3rem 1.4rem;
+      border: 1px solid #292929;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.85);
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease,
+        background 0.25s ease;
+    }
+
+    .plan-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .plan-card p.plan-price {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 0.45rem 0 0.7rem;
+    }
+
+    .plan-card p.plan-price span {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: #b3b3b3;
+      margin-left: 0.35rem;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin: 0 0 1.2rem;
+      padding: 0;
+      font-size: 0.9rem;
+      color: #d3d3d3;
+    }
+
+    .plan-features li + li {
+      margin-top: 0.35rem;
+    }
+
+    .plan-features li::before {
+      content: "•";
+      margin-right: 0.35rem;
+      color: #e50914;
+    }
+
+    .plan-btn {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #333;
+      color: #fff;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .plan-btn-primary {
+      background: #e50914;
+    }
+
+    .plan-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.8);
+    }
+
+    .plan-card-featured {
+      border-color: #e50914;
+      background: radial-gradient(circle at top, #1b0a0a 0, #050505 65%);
+      box-shadow: 0 20px 50px rgba(229,9,20,0.6);
+      transform: translateY(-2px);
+    }
+
+    .plan-card-featured .plan-price {
+      color: #fff;
+    }
+
+    .plan-tag {
+      position: absolute;
+      top: -12px;
+      left: 1.3rem;
+      padding: 0.22rem 0.7rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: #e50914;
+      border-radius: 999px;
+    }
+
+    .plan-card.selected {
+      border-color: #fff;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.9);
+    }
+
+    /* ============= FOOTNOTE / SMALL PRINT ============= */
+    .plans-footnote {
+      margin-top: 2.2rem;
+      font-size: 0.85rem;
+      color: #8c8c8c;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header (same structure as your other pages) -->
+  <header class="header">
+    <div class="logo">
+      <a href="{{ url_for('index') }}">Netflix</a>
+    </div>
+
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="#tv" class="nav-link">TV Shows</a>
+      <a href="#movies" class="nav-link">Movies</a>
+      <a href="{{ url_for('plans') }}" class="nav-link">Plans</a>
+
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search" />
+      </div>
+
+      {% if user %}
+        <span class="nav-user">Hi, {{ user }}</span>
+        <a href="{{ url_for('logout') }}" class="nav-link nav-link-small">Sign Out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nav-link nav-link-small">Sign In</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <!-- Main content -->
+  <div class="plans-page-wrap">
+    <div class="plans-header">
+      <h1>Choose the plan that’s right for you</h1>
+      <p>Watch on your phone, tablet, laptop and TV.</p>
+
+      <div class="plans-perks">
+        <span>No extra fees, no contracts</span>
+        <span>Cancel anytime</span>
+        <span>Change or downgrade your plan</span>
+      </div>
+
+      <!-- Visual billing toggle -->
+      <div class="plan-toggle" aria-hidden="true">
+        <button type="button" class="active">Monthly</button>
+        <button type="button">Yearly (coming soon)</button>
+      </div>
+    </div>
+
+    <section class="plans-section" aria-label="Plans and pricing">
+      <div class="plans-grid">
+
+        <!-- MOBILE -->
+        <article class="plan-card">
+          <h3>Mobile</h3>
+          <p class="plan-price">
+            ₹199 <span>/month</span>
+          </p>
+
+          <ul class="plan-features">
+            <li>Good video quality</li>
+            <li>480p resolution</li>
+            <li>Watch on 1 phone or tablet at a time</li>
+          </ul>
+
+          <button class="plan-btn" type="button">Choose Mobile</button>
+        </article>
+
+        <!-- STANDARD -->
+        <article class="plan-card plan-card-featured">
+          <div class="plan-tag">Most Popular</div>
+          <h3>Standard</h3>
+          <p class="plan-price">
+            ₹499 <span>/month</span>
+          </p>
+
+          <ul class="plan-features">
+            <li>Great video quality</li>
+            <li>1080p resolution</li>
+            <li>Watch on 2 devices at the same time</li>
+          </ul>
+
+          <button class="plan-btn plan-btn-primary" type="button">
+            Choose Standard
+          </button>
+        </article>
+
+        <!-- PREMIUM -->
+        <article class="plan-card">
+          <h3>Premium</h3>
+          <p class="plan-price">
+            ₹649 <span>/month</span>
+          </p>
+
+          <ul class="plan-features">
+            <li>Best video &amp; sound quality</li>
+            <li>4K + HDR (if available)</li>
+            <li>Watch on 4 devices at the same time</li>
+          </ul>
+
+          <button class="plan-btn" type="button">Choose Premium</button>
+        </article>
+      </div>
+
+      <div class="plans-footnote">
+        Availability of HD, Full HD, Ultra HD and HDR depends on your internet service and device capabilities.
+        Not all content is available in all resolutions. Plan details here are for demo purposes only.
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+  <!-- Tiny UX script: highlight selected plan + toggle buttons -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Highlight selected plan card
+      document.querySelectorAll('.plan-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.plan-card.selected')
+            .forEach(c => c.classList.remove('selected'));
+          const card = btn.closest('.plan-card');
+          if (card) {
+            card.classList.add('selected');
+          }
+        });
+      });
+
+      // Visual state for billing toggle
+      const toggleButtons = document.querySelectorAll('.plan-toggle button');
+      toggleButtons.forEach(b => {
+        b.addEventListener('click', () => {
+          toggleButtons.forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

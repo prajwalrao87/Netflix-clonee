@@ -1,0 +1,259 @@
+/* ============================================================
+   GLOBAL RESET
+============================================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #000;
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+
+/* ============================================================
+   BACKGROUND (Netflix-style)
+============================================================ */
+.auth-bg {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.85) 10%,
+      rgba(0, 0, 0, 0.4) 40%,
+      rgba(0, 0, 0, 0.85) 100%
+    ),
+    url("../images/login-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  z-index: -1;
+  filter: brightness(0.65);
+}
+
+
+/* ============================================================
+   LOGO
+============================================================ */
+.logo {
+  width: 165px;
+  margin: 1.8rem 2.8rem;
+  filter: drop-shadow(0 0 14px rgba(229, 9, 20, 0.6));
+}
+
+nav img {
+  width: 100%;
+  height: auto;
+}
+
+
+/* ============================================================
+   FORM WRAPPER (Glass-card)
+============================================================ */
+.form-wrapper {
+  width: 100%;
+  max-width: 420px;
+  margin: 6rem auto;
+  padding: 3rem 3rem 2rem;
+  background: rgba(0,0,0,0.75);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 40px rgba(0,0,0,0.85);
+}
+
+.form-wrapper h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.6rem;
+}
+
+
+/* ============================================================
+   INPUT FIELDS
+============================================================ */
+.form-control {
+  position: relative;
+  margin-bottom: 1.6rem;
+}
+
+.form-control input {
+  width: 100%;
+  padding: 1rem 0.9rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #222;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.form-control input:focus {
+  border-color: #e50914;
+  background: #111;
+  box-shadow: 0 0 14px rgba(229, 9, 20, 0.55);
+}
+
+.form-control label {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  transform: translateY(-50%);
+  color: #aaa;
+  font-size: 0.95rem;
+  pointer-events: none;
+  transition: 0.3s;
+}
+
+.form-control input:not(:placeholder-shown) + label,
+.form-control input:focus + label {
+  top: -8px;
+  left: 6px;
+  font-size: 0.78rem;
+  color: #e5e5e5;
+  background: #222;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+
+/* ============================================================
+   BUTTON
+============================================================ */
+button[type="submit"] {
+  width: 100%;
+  padding: 0.9rem;
+  margin-top: 0.4rem;
+  background: #e50914;
+  border: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.15s ease;
+}
+
+button[type="submit"]:hover {
+  background: #f6121b;
+  transform: translateY(-1px);
+}
+
+button[type="submit"]:active {
+  transform: scale(0.96);
+}
+
+
+/* ============================================================
+   REMEMBER / NEED HELP SECTION
+============================================================ */
+.form-help {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  color: #b3b3b3;
+  font-size: 0.88rem;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.remember-me input {
+  width: 18px;
+  height: 18px;
+  accent-color: #e50914;
+}
+
+.form-help a:hover {
+  text-decoration: underline;
+}
+
+
+/* ============================================================
+   SIGN-UP/SIGN-IN BOTTOM MESSAGE
+============================================================ */
+.form-wrapper p {
+  margin-top: 2rem;
+  font-size: 0.95rem;
+  color: #b3b3b3;
+}
+
+.form-wrapper p a {
+  color: #fff;
+  font-weight: 600;
+}
+
+.form-wrapper p a:hover {
+  text-decoration: underline;
+}
+
+
+/* ============================================================
+   RECAPTCHA NOTICE
+============================================================ */
+small {
+  display: inline-block;
+  margin-top: 1.4rem;
+  color: #8c8c8c;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+small a {
+  color: #0071eb;
+}
+
+small a:hover {
+  text-decoration: underline;
+}
+
+
+/* ============================================================
+   FLASH MESSAGES (Error alerts)
+============================================================ */
+.flash-messages {
+  list-style: none;
+  margin-bottom: 1rem;
+}
+
+.flash-messages li {
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.6rem;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+.flash-messages .error {
+  background: rgba(229,9,20,0.2);
+  border: 1px solid rgba(229,9,20,0.45);
+  color: #ff7575;
+}
+
+
+/* ============================================================
+   RESPONSIVE DESIGN
+============================================================ */
+@media (max-width: 600px) {
+  .form-wrapper {
+    margin: 4rem 1rem;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .logo {
+    width: 130px;
+    margin: 1rem 1.5rem;
+  }
+}
+/* 

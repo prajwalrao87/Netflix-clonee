@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Netflix Clone</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:," />
+</head>
+<body>
+
+<!-- INTRO ANIMATION -->
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="intro-center">
+    <div class="n-wrap">
+      <span class="beam left"></span>
+      <span class="beam diag"></span>
+      <span class="beam right"></span>
+      <span class="glow"></span>
+      <span class="flare"></span>
+      <span class="noise"></span>
+    </div>
+  </div>
+  <audio id="intro-audio" preload="auto">
+    <source src="{{ url_for('static', filename='audio/netflix-intro.mp3') }}" type="audio/mpeg">
+  </audio>
+</div>
+
+<!-- PROFILE PICKER -->
+<div id="profiles-overlay" class="profiles-overlay">
+  <div class="profiles-dialog">
+    <h2>Who's watching?</h2>
+
+    <div class="profiles-grid">
+      <button class="profile-card" data-profile-name="Prajwal">
+        <span class="profile-avatar profile-avatar-1">P</span>
+        <span class="profile-label">Prajwal</span>
+      </button>
+
+      <button class="profile-card" data-profile-name="Guest">
+        <span class="profile-avatar profile-avatar-2">G</span>
+        <span class="profile-label">Guest</span>
+      </button>
+
+      <button class="profile-card" data-profile-name="Kids">
+        <span class="profile-avatar profile-avatar-3">K</span>
+        <span class="profile-label">Kids</span>
+      </button>
+
+      <button class="profile-card add-profile" id="add-profile-btn">
+        <span class="profile-avatar plus">+</span>
+        <span class="profile-label">Add Profile</span>
+      </button>
+    </div>
+
+    <button class="profiles-manage-btn" id="manage-profiles-btn">Manage Profiles</button>
+  </div>
+</div>
+
+<!-- MAIN FRAME -->
+<div class="app-frame">
+
+  <!-- NAV BAR -->
+  <header class="header">
+    <div class="logo"><a href="{{ url_for('index') }}">Netflix</a></div>
+
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="#section-1" class="nav-link">TV Shows</a>
+      <a href="#section-2" class="nav-link">Movies</a>
+      <a href="{{ url_for('plans') }}" class="nav-link">Plans</a>
+
+      <div class="search-wrap">
+        <input type="search" id="search" placeholder="Search">
+      </div>
+
+      <div class="nav-right">
+        <button class="nav-icon-btn">🔔</button>
+
+        <button class="nav-profile-btn" id="nav-profile-btn">
+          <span id="nav-profile-initial" class="nav-profile-initial">N</span>
+          <span id="nav-profile-name" class="nav-profile-name">Profile</span>
+        </button>
+
+        {% if user %}
+          <a href="{{ url_for('logout') }}" class="nav-link nav-link-small">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-link nav-link-small">Sign In</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <!-- FEATURED MOVIE PICKER (SAFE JINJA) -->
+  {% set featured = None %}
+  {% for cat in categories %}
+      {% if cat.name == "Trending Now" and cat.movies %}
+          {% set featured = movies_data[cat.movies[0]] %}
+      {% endif %}
+  {% endfor %}
+  {% if not featured %}
+      {% set featured = movies_data[categories[0].movies[0]] %}
+  {% endif %}
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="hero"
+    style="background-image:
+      linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.3), rgba(0,0,0,1)),
+      url('{{ url_for('static', filename=featured.image) }}');">
+
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1 id="hero-title">{{ featured.title }}</h1>
+
+        <div class="hero-meta" id="hero-meta">
+          {% if featured.year %}<span class="meta-pill">{{ featured.year }}</span>{% endif %}
+          {% if featured.duration %}<span class="meta-pill">{{ featured.duration }}</span>{% endif %}
+          {% if featured.lang %}<span class="meta-pill">{{ featured.lang }}</span>{% endif %}
+        </div>
+
+        <p class="hero-desc" id="hero-desc">{{ featured.description }}</p>
+
+        <div class="hero-actions">
+          <a id="hero-play" href="{{ url_for('watch', slug=featured.slug) }}" class="hero-btn hero-btn-primary">
+            ▶ Start watching
+          </a>
+          <a id="hero-info" href="{{ url_for('movie_detail', slug=featured.slug) }}" class="hero-btn hero-btn-secondary">
+            ⓘ More Info
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOVIE ROWS -->
+  <main class="main-content">
+    {% for category in categories %}
+    <section class="category-section" id="section-{{ loop.index }}">
+      <div class="row-head">
+        <h2 class="category-title">{{ category.name }}</h2>
+
+        <div class="row-arrows">
+          <button class="arrow left">&#10094;</button>
+          <button class="arrow right">&#10095;</button>
+        </div>
+      </div>
+
+      <div class="movie-row">
+        {% for slug in category.movies %}
+          {% set m = movies_data[slug] %}
+          <div class="movie-card" data-slug="{{ m.slug }}" data-title="{{ m.title }}">
+            <a class="thumb" href="{{ url_for('movie_detail', slug=m.slug) }}">
+              <img class="movie-poster" src="{{ url_for('static', filename=m.image) }}" alt="">
+            </a>
+
+            <div class="meta">
+              <p class="movie-title">{{ m.title }}</p>
+              <div class="meta-row">
+                {% if m.year %}<span>{{ m.year }}</span>{% endif %}
+                {% if m.duration %}<span class="dot">•</span><span>{{ m.duration }}</span>{% endif %}
+              </div>
+            </div>
+
+            <div class="hover-card">
+              <p class="h-title">{{ m.title }}</p>
+              <p class="h-desc">{{ m.description }}</p>
+
+              <div class="h-actions">
+                <a href="{{ url_for('watch', slug=m.slug) }}" class="btn play">Play</a>
+                <button class="btn add" data-slug="{{ m.slug }}">+ My List</button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+
+</div> <!-- END FRAME -->
+
+<!-- HERO ROTATION JS -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const hero = document.getElementById("hero");
+  const title = document.getElementById("hero-title");
+  const desc = document.getElementById("hero-desc");
+  const meta = document.getElementById("hero-meta");
+  const play = document.getElementById("hero-play");
+  const info = document.getElementById("hero-info");
+
+  const movies = {{ movies_data|tojson|safe }};
+  const posters = Object.values(movies);
+  const staticBase = {{ url_for('static', filename='')|tojson|safe }};
+
+  let current = 0;
+
+  setInterval(() => {
+    current = (current + 1) % posters.length;
+    const m = posters[current];
+
+    hero.classList.add("fade");
+
+    setTimeout(() => {
+      hero.style.backgroundImage =
+        "linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.3), rgba(0,0,0,1)), url('" +
+        staticBase + m.image + "')";
+
+      title.textContent = m.title;
+      desc.textContent = m.description;
+
+      play.href = "/watch/" + m.slug;
+      info.href = "/movie/" + m.slug;
+
+      meta.innerHTML = "";
+      if (m.year) meta.innerHTML += `<span class='meta-pill'>${m.year}</span>`;
+      if (m.duration) meta.innerHTML += `<span class='meta-pill'>${m.duration}</span>`;
+      if (m.lang) meta.innerHTML += `<span class='meta-pill'>${m.lang}</span>`;
+
+      hero.classList.remove("fade");
+    }, 450);
+
+  }, 7000);
+});
+</script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
